@@ -20,7 +20,7 @@ export default function Inicio() {
         >
           <div className="inline-flex items-center gap-2 rounded-sm border border-line bg-surface/90 px-3 py-1 font-mono text-[11px] text-cad">
             <Compass size={13} />
-            <span>Universidad Nacional de Colombia · Análisis Numérico</span>
+            <span>Universidad Nacional de Colombia · Curso: Análisis Numérico</span>
           </div>
 
           <h1 className="mt-6 max-w-4xl text-balance font-display text-3xl font-medium leading-[1.12] text-ink sm:text-4xl lg:text-5xl">
@@ -66,12 +66,12 @@ export default function Inicio() {
         </motion.div>
 
         <div className="mt-16">
-          <div className="mb-5 flex items-baseline justify-between border-b border-line pb-3">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
             <h2 className="font-display text-xl font-medium text-ink">
               Matriz de los 4 Módulos de Investigación
             </h2>
             <span className="font-mono text-xs text-ink-faint">
-              Equipo de 4 integrantes · 4 frentes numéricos
+              Deyvi Ardila · German Rodriguez · Nicolas Betancur · Juan Huertas
             </span>
           </div>
           <ModuleMatrix />

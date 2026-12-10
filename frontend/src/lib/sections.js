@@ -12,7 +12,8 @@ export const MODULES = [
   {
     id: "splines",
     code: "M01",
-    title: "Siluetas y Fenómeno de Runge",
+    author: "Deyvi Ardila",
+    title: "Siluetas y Fenómeno de Runge (Splines)",
     shortTitle: "Runge vs. Splines",
     accent: "cad",
     status: "Activo · Script + Lab",
@@ -25,7 +26,8 @@ export const MODULES = [
   {
     id: "hermite",
     code: "M02",
-    title: "Animación y Keyframes",
+    author: "German Rodriguez",
+    title: "Animación y Keyframes (Hermite vs. Lagrange)",
     shortTitle: "Hermite vs. Lagrange",
     accent: "tangent",
     status: "Plantilla lista",
@@ -38,7 +40,8 @@ export const MODULES = [
   {
     id: "chebyshev",
     code: "M03",
-    title: "Aproximación en Shaders",
+    author: "Nicolas Betancur",
+    title: "Aproximación de Funciones en Shaders (Chebyshev vs. Uniforme)",
     shortTitle: "Nodos de Chebyshev",
     accent: "exact",
     status: "Plantilla lista",
@@ -51,7 +54,8 @@ export const MODULES = [
   {
     id: "vandermonde",
     code: "M04",
-    title: "Precisión GPU Float32 vs. Float64",
+    author: "Juan Huertas",
+    title: "Precisión de GPU Float32 vs. Float64 (Vandermonde vs. Newton)",
     shortTitle: "Vandermonde vs. Newton",
     accent: "runge",
     status: "Plantilla lista",

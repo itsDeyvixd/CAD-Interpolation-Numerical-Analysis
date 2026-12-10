@@ -10,7 +10,7 @@ export default function Layout() {
         <footer className="border-t border-line px-6 py-8 sm:px-10 lg:px-16">
           <p className="font-mono text-[11px] text-ink-faint">
             Interpolación y Aproximación en CAD, Animación y Shaders (IEEE 754 Float32 vs. Float64) ·
-            Universidad Nacional de Colombia
+            Universidad Nacional de Colombia · Curso: Análisis Numérico
           </p>
         </footer>
       </main>

@@ -1,6 +1,6 @@
 # CAD Interpolation & IEEE 754 Numerical Analysis
 
-**Análisis Numérico — Universidad Nacional de Colombia**
+**Universidad Nacional de Colombia · Curso: Análisis Numérico**
 
 > *"¿Cómo logra un motor gráfico dibujar curvas suaves, fuentes tipográficas y animaciones precisas sin que los polinomios 'exploten' ni colapsen en `Float32`?"*
 
@@ -8,15 +8,15 @@ Este proyecto investiga **interpolación y aproximación de funciones** aplicada
 
 ---
 
-## Módulos de Investigación
+## Equipo de Investigación y Módulos
 
-1. **Siluetas y Fenómeno de Runge (`splines`)**  
+1. **Deyvi Ardila — M01: Siluetas y Fenómeno de Runge (`splines`)**  
    Reconstrucción de perfiles curvos ($f(x) = \frac{1}{1+25x^2}$ en $[-1, 1]$) con nodos equiespaciados. Comparación entre polinomio interpolante global de grado $n$ vs. **Splines cúbicos naturales y sujetos (*clamped*)**.
-2. **Animación y *Keyframes* (`hermite`)**  
+2. **German Rodriguez — M02: Animación y *Keyframes* (`hermite`)**  
    Control de posición y velocidad tangencial. Comparación entre **interpolación de Hermite** ($n$ nodos con $f$ y $f'$) vs. **Lagrange** ($2n$ nodos), midiendo la amplificación del error ante perturbaciones $\delta = 10^{-k}$ en las derivadas.
-3. **Aproximación de Funciones en *Shaders* (`chebyshev`)**  
+3. **Nicolas Betancur — M03: Aproximación de Funciones en *Shaders* (`chebyshev`)**  
    Aproximación polinomial rápida de funciones costosas en GPU ($\sin x$, $\arctan x$, $e^{-x^2}$). Comparativa de convergencia $\|f - p_n\|_\infty$ entre **nodos equiespaciados y nodos de Chebyshev**.
-4. **Precisión de GPU `Float32` vs. `Float64` (`vandermonde`)**  
+4. **Juan Huertas — M04: Precisión de GPU `Float32` vs. `Float64` (`vandermonde`)**  
    Construcción del mismo polinomio interpolante (nodos de Chebyshev) mediante **matriz de Vandermonde** vs. **Diferencias Divididas de Newton** (evaluación anidada). Medición de $\kappa(V)$ y detección del grado exacto donde `binary32` colapsa.
 
 ---

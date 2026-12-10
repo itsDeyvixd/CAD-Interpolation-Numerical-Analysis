@@ -16,7 +16,7 @@ export default function ModuleMatrix() {
                 className="font-mono text-xs font-medium"
                 style={{ color: `var(--color-${m.accent})` }}
               >
-                {m.code} · {m.id}
+                {m.code} · {m.author}
               </span>
               <span className="rounded-sm border border-line bg-bg px-2 py-0.5 font-mono text-[10px] text-ink-dim">
                 {m.status}

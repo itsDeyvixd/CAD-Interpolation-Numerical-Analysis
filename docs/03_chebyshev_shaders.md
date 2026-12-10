@@ -1,6 +1,7 @@
 # Módulo 03 — Aproximación de Funciones en *Shaders* (`chebyshev`)
 
-**Responsable:** Integrante 3 · **Script:** `scripts/03_chebyshev_shaders.py`
+**Responsable:** Nicolas Betancur · **Institución:** Universidad Nacional de Colombia · **Curso:** Análisis Numérico  
+**Script:** `scripts/03_chebyshev_shaders.py`
 
 ## 1. Objetivo y Contexto en Shaders GPU
 Evaluar por qué los *fragment shaders* reemplazan funciones trascendentes costosas por aproximaciones polinomiales de grado bajo/moderado, y demostrar el papel crítico de los **nodos de Chebyshev** para minimizar la norma infinito $\|f - p_n\|_\infty$.

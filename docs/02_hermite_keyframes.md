@@ -1,6 +1,7 @@
 # Módulo 02 — Animación y *Keyframes* (`hermite`)
 
-**Responsable:** Integrante 2 · **Script:** `scripts/02_hermite_keyframes.py`
+**Responsable:** German Rodriguez · **Institución:** Universidad Nacional de Colombia · **Curso:** Análisis Numérico  
+**Script:** `scripts/02_hermite_keyframes.py`
 
 ## 1. Objetivo y Contexto en Animación
 Estudiar cómo los editores de curvas (*Graph Editor* en Blender, Maya o motores de videojuegos) interpolan *keyframes* preservando posición y velocidad tangencial ($f$ y $f'$), evitando sobreimpulsos artificiales y evaluando la sensibilidad ante perturbaciones en las derivadas.

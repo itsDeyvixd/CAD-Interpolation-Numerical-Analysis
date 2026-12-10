@@ -1,6 +1,7 @@
 # Módulo 04 — Precisión de GPU `Float32` vs. `Float64` (`vandermonde`)
 
-**Responsable:** Integrante 4 · **Script:** `scripts/04_vandermonde_float32.py`
+**Responsable:** Juan Huertas · **Institución:** Universidad Nacional de Colombia · **Curso:** Análisis Numérico  
+**Script:** `scripts/04_vandermonde_float32.py`
 
 ## 1. Objetivo y Contexto de Hardware Gráfico
 Demostrar que **la representación importa tanto como el algoritmo**: construir el *mismo* polinomio interpolante único sobre nodos de Chebyshev mediante dos métodos algebraicamente equivalentes pero numéricamente opuestos, detectando el grado exacto donde `IEEE 754 binary32` colapsa.

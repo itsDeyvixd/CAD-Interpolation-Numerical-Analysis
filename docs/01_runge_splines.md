@@ -1,6 +1,7 @@
 # Módulo 01 — Siluetas y Fenómeno de Runge (`splines`)
 
-**Responsable:** Integrante 1 · **Script:** `scripts/01_runge_splines.py` · **Datos:** `scripts/output/runge_splines.{json,csv}`
+**Responsable:** Deyvi Ardila · **Institución:** Universidad Nacional de Colombia · **Curso:** Análisis Numérico  
+**Script:** `scripts/01_runge_splines.py` · **Datos:** `scripts/output/runge_splines.{json,csv}`
 
 ## 1. Objetivo y Contexto CAD
 Analizar por qué la interpolación polinomial global de alto grado sobre nodos equiespaciados falla al reconstruir siluetas o perfiles con curvatura pronunciada, y demostrar cómo los **splines cúbicos por tramos** (naturales y sujetos / *clamped*) garantizan estabilidad y suavidad $C^2$ en sistemas CAD y tipografía vectorial.
