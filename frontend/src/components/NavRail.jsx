@@ -168,7 +168,7 @@ export default function NavRail() {
 
         <div className="mt-auto font-mono text-[11px] leading-relaxed text-ink-faint flex flex-col items-center text-center">
           <img
-            src="/Logo_UNAL_PNG.png"
+            src={`${import.meta.env.BASE_URL}Logo_UNAL_PNG.png`}
             alt="Escudo Universidad Nacional de Colombia"
             className="w-full max-w-[132px] object-contain mb-3 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-300"
           />

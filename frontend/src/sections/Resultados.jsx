@@ -38,7 +38,7 @@ export default function Resultados() {
   useEffect(() => {
     if (activeId !== "splines") return;
     let active = true;
-    fetch("/data/runge_splines.json")
+    fetch(`${import.meta.env.BASE_URL}data/runge_splines.json`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -137,7 +137,7 @@ export default function Resultados() {
             </div>
             <div className="flex flex-wrap gap-2">
               <a
-                href="/data/runge_splines.csv"
+                href={`${import.meta.env.BASE_URL}data/runge_splines.csv`}
                 download="runge_splines.csv"
                 className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-bg px-3 py-1.5 font-mono text-xs text-ink hover:border-exact"
               >
@@ -145,7 +145,7 @@ export default function Resultados() {
                 Descargar CSV
               </a>
               <a
-                href="/data/runge_splines.json"
+                href={`${import.meta.env.BASE_URL}data/runge_splines.json`}
                 download="runge_splines.json"
                 className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-bg px-3 py-1.5 font-mono text-xs text-ink hover:border-cad"
               >
