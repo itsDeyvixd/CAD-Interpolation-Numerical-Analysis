@@ -65,8 +65,8 @@ export function evalNewton(xs, coef, x, precision = "float64") {
 
 function solveTridiagonal(a, b, c, d, is32) {
   const n = b.length;
-  const cp = new Array(n).fill(0);
-  const dp = new Array(n).fill(0);
+  const cp = Array.from({ length: n }, () => 0);
+  const dp = Array.from({ length: n }, () => 0);
   const div = is32 ? f32Div : (u, v) => u / v;
   const mul = is32 ? f32Mul : (u, v) => u * v;
   const sub = is32 ? f32Sub : (u, v) => u - v;
@@ -80,7 +80,7 @@ function solveTridiagonal(a, b, c, d, is32) {
     dp[i] = div(sub(d[i], mul(a[i], dp[i - 1])), denom);
   }
 
-  const x = new Array(n).fill(0);
+  const x = Array.from({ length: n }, () => 0);
   x[n - 1] = dp[n - 1];
   for (let i = n - 2; i >= 0; i--) {
     x[i] = sub(dp[i], mul(cp[i], x[i + 1]));
@@ -103,10 +103,11 @@ export function buildCubicSpline(xs, ys, mode = "clamped", precision = "float64"
   for (let i = 0; i < n; i++) h.push(sub(xp[i + 1], xp[i]));
 
   const m = n + 1;
-  const a = new Array(m).fill(cast(0));
-  const b = new Array(m).fill(cast(0));
-  const c = new Array(m).fill(cast(0));
-  const rhs = new Array(m).fill(cast(0));
+  const zero = cast(0);
+  const a = Array.from({ length: m }, () => zero);
+  const b = Array.from({ length: m }, () => zero);
+  const c = Array.from({ length: m }, () => zero);
+  const rhs = Array.from({ length: m }, () => zero);
 
   if (mode === "natural") {
     b[0] = cast(1);
