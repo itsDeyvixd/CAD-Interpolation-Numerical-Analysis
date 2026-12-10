@@ -16,6 +16,46 @@ getcontext().prec = 80
 F32_EPSILON: float = 2.0 ** -23  # ~1.1920929e-07
 F64_EPSILON: float = 2.0 ** -52  # ~2.220446049250313e-16
 
+PI_DEC = Decimal(
+    "3.14159265358979323846264338327950288419716939937510"
+    "58209749445923078164062862089986280348253421170679"
+)
+TWO_PI_DEC = Decimal(2) * PI_DEC
+
+
+def dec_sin(x: Decimal) -> Decimal:
+    """Seno en precisión Decimal(80) mediante reducción de rango y serie de Taylor."""
+    r = x % TWO_PI_DEC
+    if r > PI_DEC:
+        r -= TWO_PI_DEC
+    term = r
+    total = r
+    x2 = r * r
+    k = 1
+    eps = Decimal("1e-78")
+    while abs(term) > eps:
+        term = -term * x2 / Decimal((2 * k) * (2 * k + 1))
+        total += term
+        k += 1
+    return total
+
+
+def dec_cos(x: Decimal) -> Decimal:
+    """Coseno en precisión Decimal(80) mediante reducción de rango y serie de Taylor."""
+    r = x % TWO_PI_DEC
+    if r > PI_DEC:
+        r -= TWO_PI_DEC
+    term = Decimal(1)
+    total = Decimal(1)
+    x2 = r * r
+    k = 1
+    eps = Decimal("1e-78")
+    while abs(term) > eps:
+        term = -term * x2 / Decimal((2 * k - 1) * (2 * k))
+        total += term
+        k += 1
+    return total
+
 
 def f32(x: float | Decimal) -> float:
     """Redondea un escalar al IEEE 754 binary32 más cercano."""
@@ -53,7 +93,7 @@ def f32_div(a: float, b: float) -> float:
         af = f32(a)
         if af == 0.0:
             return float("nan")
-        return math.copysign(math.inf, af * (1.0 if not math.copysign(1.0, bf) < 0 else -1.0))
+        return math.copysign(math.inf, af * (-1.0 if math.copysign(1.0, bf) < 0 else 1.0))
     return f32(f32(a) / bf)
 
 

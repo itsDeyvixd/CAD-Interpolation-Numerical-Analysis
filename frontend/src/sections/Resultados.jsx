@@ -32,6 +32,8 @@ export default function Resultados() {
 
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [profileKey, setProfileKey] = useState("runge");
+  const [sampleDegree, setSampleDegree] = useState("10");
 
   useEffect(() => {
     if (activeId !== "splines") return;
@@ -52,17 +54,47 @@ export default function Resultados() {
     };
   }, [activeId]);
 
+  const activeProfile = useMemo(() => {
+    if (!data) return null;
+    if (data.profiles && data.profiles[profileKey]) {
+      return data.profiles[profileKey];
+    }
+    return {
+      label: "Runge clásica",
+      exact_endpoints: data.metadata?.exact_endpoints,
+      convergence: data.convergence || [],
+      sample_curves: data.sample_curves || {},
+    };
+  }, [data, profileKey]);
+
   const chartRows = useMemo(() => {
-    if (!data?.convergence) return [];
-    return data.convergence.map((r) => ({
-      n: r.n,
+    if (!activeProfile?.convergence) return [];
+    return activeProfile.convergence.map((r) => ({
+      n: String(r.n),
+      logH: Number(Math.log10(r.h).toFixed(4)),
       lagrange_f64: safeLog10(r.lagrange_f64_linf),
       newton_f32: safeLog10(r.newton_f32_linf),
       natural_f64: safeLog10(r.natural_spline_f64_linf),
       clamped_f64: safeLog10(r.clamped_spline_f64_linf),
       clamped_f32: safeLog10(r.clamped_spline_f32_linf),
+      not_a_knot_f64: safeLog10(r.not_a_knot_f64_linf),
     }));
-  }, [data]);
+  }, [activeProfile]);
+
+  const sampleSeries = useMemo(() => {
+    const curves = activeProfile?.sample_curves?.[sampleDegree];
+    if (!curves?.x) return [];
+    return curves.x.map((xv, i) => ({
+      x: Number(xv.toFixed(3)),
+      exact: curves.exact[i],
+      lagrange_f64:
+        curves.lagrange_f64[i] != null && Math.abs(curves.lagrange_f64[i]) <= 3
+          ? curves.lagrange_f64[i]
+          : null,
+      natural_f64: curves.natural_f64[i],
+      clamped_f64: curves.clamped_f64[i],
+    }));
+  }, [activeProfile, sampleDegree]);
 
   return (
     <Section
@@ -78,9 +110,30 @@ export default function Resultados() {
       {activeId === "splines" ? (
         <>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-line bg-surface p-4">
-            <div className="font-mono text-xs text-ink-dim">
-              Dataset activo:{" "}
-              <span className="text-ink">01_runge_splines.py → runge_splines.json</span>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+              <span className="text-ink-dim">Perfil analítico:</span>
+              <button
+                type="button"
+                onClick={() => setProfileKey("runge")}
+                className={`rounded-sm border px-2.5 py-1 transition-colors ${
+                  profileKey === "runge"
+                    ? "border-exact bg-exact/15 text-ink"
+                    : "border-line bg-bg text-ink-dim hover:text-ink"
+                }`}
+              >
+                f₁: Runge clásica
+              </button>
+              <button
+                type="button"
+                onClick={() => setProfileKey("cad_profile")}
+                className={`rounded-sm border px-2.5 py-1 transition-colors ${
+                  profileKey === "cad_profile"
+                    ? "border-tangent bg-tangent/15 text-ink"
+                    : "border-line bg-bg text-ink-dim hover:text-ink"
+                }`}
+              >
+                f₂: Silueta CAD + cos(πx)
+              </button>
             </div>
             <div className="flex flex-wrap gap-2">
               <a
@@ -102,6 +155,24 @@ export default function Resultados() {
             </div>
           </div>
 
+          {activeProfile?.exact_endpoints && (
+            <div className="mt-3 flex flex-wrap gap-4 rounded-sm border border-line bg-bg/70 px-4 py-2 font-mono text-[11px] text-ink-dim">
+              <span>
+                f&apos;(-1) = <strong className="text-ink">{activeProfile.exact_endpoints.f_prime_minus_1.toFixed(5)}</strong>
+              </span>
+              <span>
+                f&apos;(1) = <strong className="text-ink">{activeProfile.exact_endpoints.f_prime_plus_1.toFixed(5)}</strong>
+              </span>
+              <span>
+                f&apos;&apos;(-1) = <strong className="text-tangent">{activeProfile.exact_endpoints.f_second_minus_1.toFixed(4)}</strong>
+              </span>
+              <span>
+                f&apos;&apos;(1) = <strong className="text-tangent">{activeProfile.exact_endpoints.f_second_plus_1.toFixed(4)}</strong>
+              </span>
+              <span className="ml-auto text-ink-faint">Malla evaluación: {data?.metadata?.eval_grid_points} pts</span>
+            </div>
+          )}
+
           {error && (
             <div className="mt-6 rounded-sm border border-runge/50 bg-runge/10 p-4 font-mono text-xs text-runge">
               No se pudo cargar /data/runge_splines.json ({error}). Ejecuta{" "}
@@ -109,30 +180,22 @@ export default function Resultados() {
             </div>
           )}
 
-          {data && (
+          {activeProfile && (
             <>
+              {/* Gráfica 1: Convergencia global log10(error) vs n */}
               <div className="mt-6 rounded-sm border border-line bg-surface p-5">
                 <h3 className="font-display text-base font-medium text-ink">
-                  Convergencia de Runge vs. Splines:{" "}
+                  1. Divergencia Polinomial Global vs. Convergencia de Splines{" "}
                   <span className="font-mono text-xs text-ink-dim">
-                    log₁₀(‖f − pₙ‖∞) respecto al grado / número de segmentos n
+                    log₁₀(‖f − pₙ‖∞) · (Newton F32 desborda en n ≥ 96)
                   </span>
                 </h3>
-                <div className="mt-4 h-80 w-full">
+                <div className="mt-4 h-76 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chartRows} margin={{ top: 10, right: 20, left: 4, bottom: 8 }}>
                       <CartesianGrid stroke="#1f2e43" strokeDasharray="3 3" />
-                      <XAxis
-                        dataKey="n"
-                        stroke="#8da0b8"
-                        tick={{ fontSize: 11, fontFamily: "IBM Plex Mono" }}
-                        label={{ value: "n (grado / subintervalos)", position: "insideBottom", offset: -4, fill: "#8da0b8", fontSize: 11 }}
-                      />
-                      <YAxis
-                        stroke="#8da0b8"
-                        tick={{ fontSize: 11, fontFamily: "IBM Plex Mono" }}
-                        label={{ value: "log10(error)", angle: -90, position: "insideLeft", fill: "#8da0b8", fontSize: 11 }}
-                      />
+                      <XAxis dataKey="n" stroke="#8da0b8" tick={{ fontSize: 11, fontFamily: "IBM Plex Mono" }} />
+                      <YAxis stroke="#8da0b8" tick={{ fontSize: 11, fontFamily: "IBM Plex Mono" }} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: "#0e1520",
@@ -142,8 +205,8 @@ export default function Resultados() {
                         }}
                       />
                       <Legend wrapperStyle={{ fontFamily: "IBM Plex Mono", fontSize: "11px" }} />
-                      <Line type="monotone" dataKey="lagrange_f64" name="Global (Float64)" stroke="#f43f5e" strokeWidth={2} dot={{ r: 3 }} />
-                      <Line type="monotone" dataKey="newton_f32" name="Newton (Float32)" stroke="#fb7185" strokeDasharray="4 4" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line connectNulls={false} type="monotone" dataKey="lagrange_f64" name="Global (Float64)" stroke="#f43f5e" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line connectNulls={false} type="monotone" dataKey="newton_f32" name="Newton (Float32)" stroke="#fb7185" strokeDasharray="4 4" strokeWidth={2} dot={{ r: 3 }} />
                       <Line type="monotone" dataKey="natural_f64" name="Spline Natural (Float64)" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} />
                       <Line type="monotone" dataKey="clamped_f64" name="Spline Clamped (Float64)" stroke="#38bdf8" strokeWidth={2.2} dot={{ r: 3 }} />
                       <Line type="monotone" dataKey="clamped_f32" name="Spline Clamped (Float32)" stroke="#34d399" strokeDasharray="4 3" strokeWidth={2} dot={{ r: 2.5 }} />
@@ -152,29 +215,135 @@ export default function Resultados() {
                 </div>
               </div>
 
+              {/* Gráfica 2 y 3 en cuadrícula */}
+              <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {/* Gráfica 2: Escala Log-Log para orden O(h^4) vs O(h^2) y piso Float32 */}
+                <div className="rounded-sm border border-line bg-surface p-5">
+                  <h3 className="font-display text-base font-medium text-ink">
+                    2. Orden de Convergencia y Piso Float32
+                  </h3>
+                  <p className="mt-1 font-mono text-[11px] text-ink-dim">
+                    log₁₀(‖f − S‖∞) vs. log₁₀(h) — Clamped O(h⁴) vs. Natural O(h²)
+                  </p>
+                  <div className="mt-4 h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={chartRows} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                        <CartesianGrid stroke="#1f2e43" strokeDasharray="3 3" />
+                        <XAxis dataKey="logH" stroke="#8da0b8" tick={{ fontSize: 10, fontFamily: "IBM Plex Mono" }} />
+                        <YAxis stroke="#8da0b8" tick={{ fontSize: 10, fontFamily: "IBM Plex Mono" }} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "#0e1520",
+                            borderColor: "#1f2e43",
+                            fontFamily: "IBM Plex Mono",
+                            fontSize: "11px",
+                          }}
+                        />
+                        <Legend wrapperStyle={{ fontFamily: "IBM Plex Mono", fontSize: "10px" }} />
+                        <Line type="monotone" dataKey="natural_f64" name="Natural F64" stroke="#f59e0b" strokeWidth={2} dot={{ r: 2.5 }} />
+                        <Line type="monotone" dataKey="clamped_f64" name="Clamped F64" stroke="#38bdf8" strokeWidth={2.2} dot={{ r: 2.5 }} />
+                        <Line type="monotone" dataKey="clamped_f32" name="Clamped F32" stroke="#34d399" strokeDasharray="3 3" strokeWidth={2} dot={{ r: 2 }} />
+                        <Line type="monotone" dataKey="not_a_knot_f64" name="Not-a-Knot F64" stroke="#a78bfa" strokeDasharray="4 2" strokeWidth={1.8} dot={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* Gráfica 3: Perfil muestreado desde Decimal(80) */}
+                <div className="rounded-sm border border-line bg-surface p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-display text-base font-medium text-ink">
+                        3. Reconstrucción de Curva (Decimal 80)
+                      </h3>
+                      <p className="mt-0.5 font-mono text-[11px] text-ink-dim">
+                        Comparativa espacial (recortada en |y| ≤ 3)
+                      </p>
+                    </div>
+                    <div className="flex gap-1 font-mono text-[11px]">
+                      {["6", "10", "14", "20"].map((deg) => (
+                        <button
+                          key={deg}
+                          type="button"
+                          onClick={() => setSampleDegree(deg)}
+                          className={`rounded-sm border px-2 py-0.5 ${
+                            sampleDegree === deg
+                              ? "border-cad bg-cad/15 text-ink"
+                              : "border-line text-ink-dim"
+                          }`}
+                        >
+                          n={deg}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-4 h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={sampleSeries} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                        <CartesianGrid stroke="#1f2e43" strokeDasharray="3 3" />
+                        <XAxis dataKey="x" stroke="#8da0b8" tick={{ fontSize: 10, fontFamily: "IBM Plex Mono" }} />
+                        <YAxis stroke="#8da0b8" tick={{ fontSize: 10, fontFamily: "IBM Plex Mono" }} domain={[-0.6, 1.8]} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "#0e1520",
+                            borderColor: "#1f2e43",
+                            fontFamily: "IBM Plex Mono",
+                            fontSize: "11px",
+                          }}
+                        />
+                        <Legend wrapperStyle={{ fontFamily: "IBM Plex Mono", fontSize: "10px" }} />
+                        <Line type="monotone" dataKey="exact" name="Exacta" stroke="#34d399" strokeDasharray="4 3" strokeWidth={2} dot={false} />
+                        <Line connectNulls={false} type="monotone" dataKey="lagrange_f64" name="Global F64" stroke="#f43f5e" strokeWidth={1.6} dot={false} />
+                        <Line type="monotone" dataKey="natural_f64" name="Natural F64" stroke="#f59e0b" strokeWidth={1.6} dot={false} />
+                        <Line type="monotone" dataKey="clamped_f64" name="Clamped F64" stroke="#38bdf8" strokeWidth={2} dot={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tabla científica completa */}
               <div className="mt-6 overflow-x-auto rounded-sm border border-line bg-surface">
                 <table className="w-full border-collapse text-left font-mono text-xs">
                   <thead>
                     <tr className="border-b border-line bg-surface-2 text-ink-dim">
                       <th className="px-3 py-2.5">n</th>
-                      <th className="px-3 py-2.5">h = 2/n</th>
+                      <th className="px-3 py-2.5">h</th>
                       <th className="px-3 py-2.5 text-runge">Global F64</th>
                       <th className="px-3 py-2.5 text-runge">Newton F32</th>
-                      <th className="px-3 py-2.5 text-tangent">Nat. Spline F64</th>
+                      <th className="px-3 py-2.5 text-tangent">Natural F64</th>
                       <th className="px-3 py-2.5 text-cad">Clamped F64</th>
                       <th className="px-3 py-2.5 text-exact">Clamped F32</th>
+                      <th className="px-3 py-2.5 text-ink">Not-a-Knot F64</th>
+                      <th className="px-3 py-2.5 text-cad">α(Clamp)</th>
+                      <th className="px-3 py-2.5 text-ink-dim">FLOPs (Thomas / Newt)</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.convergence.map((r) => (
+                    {activeProfile.convergence.map((r) => (
                       <tr key={r.n} className="border-b border-line/60 hover:bg-bg/50">
                         <td className="px-3 py-2 text-ink">{r.n}</td>
                         <td className="px-3 py-2 text-ink-dim">{r.h.toFixed(4)}</td>
                         <td className="px-3 py-2 text-ink">{fmtSci(r.lagrange_f64_linf)}</td>
-                        <td className="px-3 py-2 text-ink">{fmtSci(r.newton_f32_linf)}</td>
+                        <td className="px-3 py-2">
+                          {r.newton_f32_linf == null ? (
+                            <span className="rounded-sm border border-runge/50 bg-runge/15 px-1.5 py-0.5 text-[10px] text-runge">
+                              OVERFLOW
+                            </span>
+                          ) : (
+                            <span className="text-ink">{fmtSci(r.newton_f32_linf)}</span>
+                          )}
+                        </td>
                         <td className="px-3 py-2 text-ink">{fmtSci(r.natural_spline_f64_linf)}</td>
                         <td className="px-3 py-2 text-ink">{fmtSci(r.clamped_spline_f64_linf)}</td>
                         <td className="px-3 py-2 text-ink">{fmtSci(r.clamped_spline_f32_linf)}</td>
+                        <td className="px-3 py-2 text-ink">{fmtSci(r.not_a_knot_f64_linf)}</td>
+                        <td className="px-3 py-2 text-cad">
+                          {r.order_clamped_f64 == null ? "—" : r.order_clamped_f64.toFixed(2)}
+                        </td>
+                        <td className="px-3 py-2 text-ink-dim">
+                          {r.flops_thomas_clamped} / {r.flops_newton_setup}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -16,7 +16,7 @@ export const MODULES = [
     title: "Siluetas y Fenómeno de Runge (Splines)",
     shortTitle: "Runge vs. Splines",
     accent: "cad",
-    status: "Activo · Script + Lab",
+    status: "Completado · Lab + Docs",
     analyticalTarget: "f(x) = 1 / (1 + 25x²)",
     comparison: "Polinomio global vs. Splines cúbicos (Natural y Clamped)",
     metric: "‖f − pₙ‖∞, error RMS, O(h⁴) vs. divergencia exponencial",

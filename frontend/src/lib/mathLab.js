@@ -12,10 +12,20 @@ export function rungeDerivative(x) {
   return (-50 * x) / (d * d);
 }
 
+export function cadProfileExact(x) {
+  const u = x - 0.2;
+  return 1 / (1 + 25 * u * u) + 0.35 * Math.cos(Math.PI * x);
+}
+
+export function cadProfileDerivative(x) {
+  const u = x - 0.2;
+  const d = 1 + 25 * u * u;
+  return (-50 * u) / (d * d) - 0.35 * Math.PI * Math.sin(Math.PI * x);
+}
+
 export function generateNodes(n, distribution = "equispaced") {
   const nodes = [];
   if (distribution === "chebyshev") {
-    // Nodos de Chebyshev de primera especie en [-1, 1] ordenados ascendentemente
     for (let k = n; k >= 0; k--) {
       nodes.push(Math.cos(((2 * k + 1) * Math.PI) / (2 * (n + 1))));
     }
@@ -102,36 +112,76 @@ export function buildCubicSpline(xs, ys, mode = "clamped", precision = "float64"
   const h = [];
   for (let i = 0; i < n; i++) h.push(sub(xp[i + 1], xp[i]));
 
-  const m = n + 1;
   const zero = cast(0);
-  const a = Array.from({ length: m }, () => zero);
-  const b = Array.from({ length: m }, () => zero);
-  const c = Array.from({ length: m }, () => zero);
-  const rhs = Array.from({ length: m }, () => zero);
+  let cVals;
 
-  if (mode === "natural") {
-    b[0] = cast(1);
-    b[n] = cast(1);
+  if (mode === "not_a_knot") {
+    const sz = n - 1;
+    const a = Array.from({ length: sz }, () => zero);
+    const b = Array.from({ length: sz }, () => zero);
+    const c = Array.from({ length: sz }, () => zero);
+    const rhs = Array.from({ length: sz }, () => zero);
+
+    for (let i = 1; i < n; i++) {
+      const idx = i - 1;
+      a[idx] = h[i - 1];
+      b[idx] = mul(cast(2), add(h[i - 1], h[i]));
+      c[idx] = h[i];
+      const sr = div(sub(yp[i + 1], yp[i]), h[i]);
+      const sl = div(sub(yp[i], yp[i - 1]), h[i - 1]);
+      rhs[idx] = mul(cast(3), sub(sr, sl));
+    }
+
+    b[0] = add(b[0], div(mul(h[0], add(h[0], h[1])), h[1]));
+    c[0] = sub(c[0], div(mul(h[0], h[0]), h[1]));
+    a[0] = zero;
+
+    a[sz - 1] = sub(a[sz - 1], div(mul(h[n - 1], h[n - 1]), h[n - 2]));
+    b[sz - 1] = add(b[sz - 1], div(mul(h[n - 1], add(h[n - 2], h[n - 1])), h[n - 2]));
+    c[sz - 1] = zero;
+
+    const midC = solveTridiagonal(a, b, c, rhs, is32);
+    const c0 = sub(
+      mul(div(add(h[0], h[1]), h[1]), midC[0]),
+      mul(div(h[0], h[1]), midC[1]),
+    );
+    const cn = sub(
+      mul(div(add(h[n - 2], h[n - 1]), h[n - 2]), midC[sz - 1]),
+      mul(div(h[n - 1], h[n - 2]), midC[sz - 2]),
+    );
+    cVals = [c0, ...midC, cn];
   } else {
-    b[0] = mul(cast(2), h[0]);
-    c[0] = h[0];
-    rhs[0] = mul(cast(3), sub(div(sub(yp[1], yp[0]), h[0]), cast(fpLeft)));
+    const m = n + 1;
+    const a = Array.from({ length: m }, () => zero);
+    const b = Array.from({ length: m }, () => zero);
+    const c = Array.from({ length: m }, () => zero);
+    const rhs = Array.from({ length: m }, () => zero);
 
-    a[n] = h[n - 1];
-    b[n] = mul(cast(2), h[n - 1]);
-    rhs[n] = mul(cast(3), sub(cast(fpRight), div(sub(yp[n], yp[n - 1]), h[n - 1])));
+    if (mode === "natural") {
+      b[0] = cast(1);
+      b[n] = cast(1);
+    } else {
+      b[0] = mul(cast(2), h[0]);
+      c[0] = h[0];
+      rhs[0] = mul(cast(3), sub(div(sub(yp[1], yp[0]), h[0]), cast(fpLeft)));
+
+      a[n] = h[n - 1];
+      b[n] = mul(cast(2), h[n - 1]);
+      rhs[n] = mul(cast(3), sub(cast(fpRight), div(sub(yp[n], yp[n - 1]), h[n - 1])));
+    }
+
+    for (let i = 1; i < n; i++) {
+      a[i] = h[i - 1];
+      b[i] = mul(cast(2), add(h[i - 1], h[i]));
+      c[i] = h[i];
+      const sr = div(sub(yp[i + 1], yp[i]), h[i]);
+      const sl = div(sub(yp[i], yp[i - 1]), h[i - 1]);
+      rhs[i] = mul(cast(3), sub(sr, sl));
+    }
+
+    cVals = solveTridiagonal(a, b, c, rhs, is32);
   }
 
-  for (let i = 1; i < n; i++) {
-    a[i] = h[i - 1];
-    b[i] = mul(cast(2), add(h[i - 1], h[i]));
-    c[i] = h[i];
-    const sr = div(sub(yp[i + 1], yp[i]), h[i]);
-    const sl = div(sub(yp[i], yp[i - 1]), h[i - 1]);
-    rhs[i] = mul(cast(3), sub(sr, sl));
-  }
-
-  const cVals = solveTridiagonal(a, b, c, rhs, is32);
   const segments = [];
   for (let i = 0; i < n; i++) {
     const ai = yp[i];
@@ -147,6 +197,10 @@ export function buildCubicSpline(xs, ys, mode = "clamped", precision = "float64"
 }
 
 export function evalSpline(spline, x, precision = "float64") {
+  return evalSplineWithDerivative(spline, x, precision).val;
+}
+
+export function evalSplineWithDerivative(spline, x, precision = "float64") {
   const { xs, segments } = spline;
   const n = segments.length;
   let idx = n - 1;
@@ -159,10 +213,24 @@ export function evalSpline(spline, x, precision = "float64") {
   const { a, b, c, d } = segments[idx];
   if (precision === "float32") {
     const dx = f32Sub(x, xs[idx]);
-    let acc = f32Add(c, f32Mul(dx, d));
-    acc = f32Add(b, f32Mul(dx, acc));
-    return f32Add(a, f32Mul(dx, acc));
+    let val = f32Add(c, f32Mul(dx, d));
+    val = f32Add(b, f32Mul(dx, val));
+    val = f32Add(a, f32Mul(dx, val));
+
+    let d1 = f32Add(f32Mul(2, c), f32Mul(f32Mul(3, d), dx));
+    d1 = f32Add(b, f32Mul(dx, d1));
+    return { val, d1 };
   }
   const dx = x - xs[idx];
-  return a + dx * (b + dx * (c + dx * d));
+  return {
+    val: a + dx * (b + dx * (c + dx * d)),
+    d1: b + dx * (2 * c + 3 * d * dx),
+  };
+}
+
+export function estimateSetupFlops(n) {
+  return {
+    newton: Math.round((3 * n * (n + 1)) / 2),
+    thomas: 28 * n + 12,
+  };
 }

@@ -4,50 +4,84 @@
 export const MODULE_CONTENT = {
   splines: {
     intuicionSubtitle:
-      "Por qué el teorema de Weierstrass no basta en diseño CAD: divergencia exponencial de Lagrange vs. estabilidad C² de los splines cúbicos.",
+      "Por qué el teorema de Weierstrass no basta en diseño CAD: divergencia exponencial de Lagrange vs. optimalidad de curvatura y estabilidad C² de los splines cúbicos.",
     cards: [
       {
-        label: "1. El error de interpolación y el fenómeno de Runge",
+        label: "1. Error de Interpolación y Fenómeno de Runge",
         accent: "runge",
         intro: "Para n + 1 nodos equiespaciados en [-1, 1], el error del polinomio global Pₙ(x) está regido por:",
-        tex: String.raw`f(x) - P_n(x) = \frac{f^{(n+1)}(\xi(x))}{(n+1)!} \prod_{i=0}^{n}(x - x_i)`,
+        tex: String.raw`f(x) - P_n(x) = \frac{f^{(n+1)}(\xi(x))}{(n+1)!} \prod_{i=0}^{n}(x - x_i), \quad \Lambda_n^{\text{Unif}} \sim \frac{2^{n+1}}{e\,n\ln n}`,
         outro:
-          "En f(x) = 1/(1 + 25x²), las derivadas crecen factorialmente y el producto nodal oscila cerca de ±1, haciendo que ||f − Pₙ||∞ → ∞ cuando n → ∞.",
+          "En f₁(x) = 1/(1 + 25x²), las derivadas crecen factorialmente y el producto nodal oscila cerca de ±1, haciendo que ||f − Pₙ||∞ → ∞ cuando n → ∞.",
       },
       {
-        label: "2. Alternativa CAD: Splines Cúbicos C² y Bases Locales",
+        label: "2. Sistema Tridiagonal de Splines Cúbicos (Natural, Clamped, Not-a-Knot)",
         accent: "cad",
-        intro: "En lugar de un único polinomio de grado n, los motores CAD particionan el contorno en segmentos cúbicos locales:",
-        tex: String.raw`S_i(x) = a_i + b_i(x - x_i) + c_i(x - x_i)^2 + d_i(x - x_i)^3`,
+        intro: "Cada segmento Sᵢ(x) = aᵢ + bᵢ(x−xᵢ) + cᵢ(x−xᵢ)² + dᵢ(x−xᵢ)³ impone continuidad C² y resuelve en O(n) vía Thomas:",
+        tex: String.raw`h_{i-1} c_{i-1} + 2(h_{i-1} + h_i)c_i + h_i c_{i+1} = 3\!\left(\frac{\Delta y_i}{h_i} - \frac{\Delta y_{i-1}}{h_{i-1}}\right)`,
         outro:
-          "El sistema tridiagonal se resuelve en O(n) con el algoritmo de Thomas. El spline sujeto (clamped) alcanza convergencia O(h⁴) sin amplificar errores en Float32.",
+          "El spline Natural fija c₀ = cₙ = 0; Clamped impone las tangentes exactas f'(±1); Not-a-Knot fuerza continuidad de S''' en x₁ y xₙ₋₁ sin requerir derivadas.",
+      },
+      {
+        label: "3. Teorema de Optimalidad de Curvatura (Holladay)",
+        accent: "exact",
+        intro: "Entre todas las funciones g ∈ C²[-1, 1] que interpolan los puntos de control (con tangentes fijas en el caso Clamped), el spline cúbico minimiza la energía elástica de flexión:",
+        tex: String.raw`E[g] = \int_{-1}^{1} [g''(x)]^2 \, dx \quad \text{es mínimo único para } g = S(x)`,
+        outro:
+          "Físicamente reproduce el fleje elástico de los dibujantes navales y aeronáuticos: evita inflexiones artificiales y garantiza transiciones suaves en superficies CAD.",
+      },
+      {
+        label: "4. Cota de Convergencia O(h⁴) vs. Frontera Natural O(h²)",
+        accent: "tangent",
+        intro: "Por el teorema de Hall–Meyer (1976), si f ∈ C⁴[-1, 1] y se fijan las tangentes en frontera (Clamped) o Not-a-Knot:",
+        tex: String.raw`\|f - S_{\text{clamped}}\|_\infty \le \frac{5}{384}\,h^4\,\|f^{(4)}\|_\infty, \qquad \|f' - S'\|_\infty \le \frac{1}{24}\,h^3\,\|f^{(4)}\|_\infty`,
+        outro:
+          "Si f''(±1) ≠ 0 (como en f₂(x) con 0.35 cos(πx)), forzar S''(±1)=0 en el spline Natural introduce un error de frontera O(h²) que limita su precisión respecto a Clamped.",
       },
     ],
     conclusion: {
-      headline: "Localidad cúbica C² frente a explosión global",
+      headline: "Localidad cúbica C², curvatura mínima y estabilidad O(n) en Float32",
       summary:
-        "Para siluetas con curvatura pronunciada como f(x) = 1/(1 + 25x²), aumentar el grado de un polinomio global sobre nodos equiespaciados empeora exponencialmente el error en los extremos (5.059e+03 en n=32). Los splines cúbicos mantienen error decreciente O(h⁴) (6.555e-04 en n=32) tanto en Float64 como en Float32.",
+        "Para siluetas con curvatura pronunciada, la interpolación global equiespaciada colapsa (5.059e+03 en n=32 y OVERFLOW en Newton Float32 desde n=96). Los splines cúbicos Clamped y Not-a-Knot convergen exactamente como O(h⁴) hasta 1.462e-07 (Float64) y 1.688e-07 (Float32) en n=256. En la silueta f₂ con f''(±1) ≈ 3.93 ≠ 0, Clamped alcanza error 80× menor que Natural en n=256 (1.465e-07 vs. 1.178e-05).",
       engines: [
         {
-          title: "Blender & Modelado NURBS / CAD",
+          title: "Blender, Rhino & Modelado NURBS / B-Spline",
           detail:
-            "Las curvas Bézier y B-splines/NURBS evitan grados altos uniendo segmentos cúbicos con continuidad C² o G¹, manteniendo control local sin fenómeno de Runge.",
+            "Al dividir la geometría en segmentos cúbicos locales unidos con continuidad C², el costo de construcción cae de O(n²) a O(n) (Thomas) y la matriz tridiagonal estrictamente diagonal dominante evita cancelaciones en Float32.",
         },
         {
-          title: "Tipografía Vectorial TrueType / OpenType",
+          title: "Fuentes TrueType / OpenType y SVG",
           detail:
-            "Cada glifo se define por tramos cuadráticos o cúbicos por segmentos; añadir puntos de detalle en una letra nunca desestabiliza el resto del contorno.",
+            "Los contornos tipográficos encadenan curvas Bézier cuadráticas y cúbicas por tramos: añadir nodos en una curva cerrada nunca introduce oscilaciones de Runge en el resto del glifo.",
         },
       ],
     },
-    aiLog: {
-      id: "H01",
-      status: "Verificada experimentalmente",
-      hypothesis:
-        "Un polinomio interpolante global de grado n sobre nodos equiespaciados diverge en los extremos de f(x) = 1/(1+25x²), mientras que los splines cúbicos mantienen convergencia O(h⁴) incluso en Float32.",
-      verification:
-        "Verificado en scripts/01_runge_splines.py contra Decimal(80): en n = 32, Lagrange Float64 alcanza 5.059e+03 y Newton Float32 6.022e+03, mientras Spline Clamped desciende a 6.555e-04 en Float64 y 6.555e-04 en Float32.",
-    },
+    aiLogs: [
+      {
+        id: "H01-A",
+        status: "Verificada experimentalmente",
+        hypothesis:
+          "Un polinomio interpolante global de grado n sobre nodos equiespaciados diverge exponencialmente en f₁(x)=1/(1+25x²), mientras que los splines cúbicos Clamped convergen como O(h⁴) en O(n) operaciones.",
+        verification:
+          "Confirmado en scripts/01_runge_splines.py contra Decimal(80): Lagrange Float64 pasa de 4.384e-01 (n=4) a 2.884e+11 (n=64), y Newton Float32 desborda a OVERFLOW en n ≥ 96. Clamped F64 desciende a 1.462e-07 en n=256 con orden empírico α ≈ 4.03.",
+      },
+      {
+        id: "H01-B",
+        status: "Verificada experimentalmente",
+        hypothesis:
+          "Cuando f''(±1) ≠ 0, imponer S''(±1) = 0 en el spline Natural degrada su orden global cerca de los extremos a O(h²), mientras Clamped y Not-a-Knot conservan O(h⁴).",
+        verification:
+          "Confirmado sobre f₂(x) = 1/(1+25(x-0.2)²) + 0.35·cos(πx) donde f₂''(-1)=3.5600 y f₂''(1)=3.9327: entre n=64 y n=256, Natural F64 baja de 1.887e-04 a 1.178e-05 (factor 16 ≈ (4)², orden O(h²)), mientras Clamped y Not-a-Knot bajan de 4.473e-05 a 1.465e-07 (factor ~305, orden O(h⁴)).",
+      },
+      {
+        id: "H01-C",
+        status: "Verificada experimentalmente",
+        hypothesis:
+          "En subdivisiones finas (h pequeño), la aritmética IEEE 754 binary32 empieza a saturar la precisión de los splines cúbicos cerca de ~10⁻⁷ por el redondeo en las diferencias divididas Δy/h.",
+        verification:
+          "Confirmado en n=256: sobre f₁ Clamped F64 logra 1.462e-07 frente a 1.688e-07 en F32; sobre f₂ Clamped F64 logra 1.465e-07 frente a 2.009e-07 en F32, marcando el inicio del piso de redondeo binary32.",
+      },
+    ],
   },
 
   hermite: {
@@ -99,14 +133,16 @@ export const MODULE_CONTENT = {
         },
       ],
     },
-    aiLog: {
-      id: "H02",
-      status: "En preparación (Paso 2)",
-      hypothesis:
-        "La interpolación de Hermite en n nodos reduce oscilaciones respecto a Lagrange en 2n nodos, pero su forma global amplifica exponencialmente perturbaciones δ = 10⁻ᵏ en f'(xᵢ) conforme crece n.",
-      verification:
-        "Pendiente de ejecución en scripts/02_hermite_keyframes.py midiendo ||H̃ − H||∞ / δ en Float32 y Float64.",
-    },
+    aiLogs: [
+      {
+        id: "H02",
+        status: "En preparación (Paso 2)",
+        hypothesis:
+          "La interpolación de Hermite en n nodos reduce oscilaciones respecto a Lagrange en 2n nodos, pero su forma global amplifica exponencialmente perturbaciones δ = 10⁻ᵏ en f'(xᵢ) conforme crece n.",
+        verification:
+          "Pendiente de ejecución en scripts/02_hermite_keyframes.py midiendo ||H̃ − H||∞ / δ en Float32 y Float64.",
+      },
+    ],
   },
 
   chebyshev: {
@@ -158,14 +194,16 @@ export const MODULE_CONTENT = {
         },
       ],
     },
-    aiLog: {
-      id: "H03",
-      status: "En preparación (Paso 2)",
-      hypothesis:
-        "Los nodos de Chebyshev mantienen la constante de Lebesgue Λₙ en crecimiento logarítmico y permiten alcanzar el piso de precisión de Float32 en sin(x), arctan(x) y exp(−x²) con grado polinomial bajo.",
-      verification:
-        "Pendiente de ejecución en scripts/03_chebyshev_shaders.py comparando nodos equiespaciados vs. Chebyshev en Float32 y Float64.",
-    },
+    aiLogs: [
+      {
+        id: "H03",
+        status: "En preparación (Paso 2)",
+        hypothesis:
+          "Los nodos de Chebyshev mantienen la constante de Lebesgue Λₙ en crecimiento logarítmico y permiten alcanzar el piso de precisión de Float32 en sin(x), arctan(x) y exp(−x²) con grado polinomial bajo.",
+        verification:
+          "Pendiente de ejecución en scripts/03_chebyshev_shaders.py comparando nodos equiespaciados vs. Chebyshev en Float32 y Float64.",
+      },
+    ],
   },
 
   vandermonde: {
@@ -217,13 +255,15 @@ export const MODULE_CONTENT = {
         },
       ],
     },
-    aiLog: {
-      id: "H04",
-      status: "En preparación (Paso 2)",
-      hypothesis:
-        "Sobre los mismos nodos de Chebyshev, la matriz de Vandermonde colapsa en IEEE 754 Float32 en un grado bajo n_crit debido a κ(V)·ε₃₂ ~ 1, mientras Diferencias Divididas de Newton mantiene estabilidad.",
-      verification:
-        "Pendiente de ejecución en scripts/04_vandermonde_float32.py midiendo κ(V) y el grado exacto de colapso en binary32.",
-    },
+    aiLogs: [
+      {
+        id: "H04",
+        status: "En preparación (Paso 2)",
+        hypothesis:
+          "Sobre los mismos nodos de Chebyshev, la matriz de Vandermonde colapsa en IEEE 754 Float32 en un grado bajo n_crit debido a κ(V)·ε₃₂ ~ 1, mientras Diferencias Divididas de Newton mantiene estabilidad.",
+        verification:
+          "Pendiente de ejecución en scripts/04_vandermonde_float32.py midiendo κ(V) y el grado exacto de colapso en binary32.",
+      },
+    ],
   },
 };

@@ -6,7 +6,7 @@ import { useActiveModule } from "../lib/useActiveModule.js";
 
 export default function UsoIA() {
   const { activeId, activeModule, setActiveModule } = useActiveModule();
-  const activeLog = MODULE_CONTENT[activeId].aiLog;
+  const activeLogs = MODULE_CONTENT[activeId].aiLogs;
 
   return (
     <Section
@@ -19,32 +19,39 @@ export default function UsoIA() {
     >
       <ModuleSwitcher activeId={activeId} onSelect={setActiveModule} />
 
-      {/* Hipótesis destacada del módulo activo */}
-      <article className="mt-6 rounded-sm border border-cad/50 bg-surface p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span
-            className="font-mono text-xs font-medium"
-            style={{ color: `var(--color-${activeModule.accent})` }}
+      {/* Hipótesis del módulo activo */}
+      <div className="mt-6 space-y-4">
+        {activeLogs.map((log) => (
+          <article
+            key={log.id}
+            className="rounded-sm border border-cad/50 bg-surface p-6"
           >
-            Hipótesis {activeLog.id} · {activeModule.code} ({activeModule.author})
-          </span>
-          <span className="rounded-sm border border-line bg-bg px-2.5 py-0.5 font-mono text-[11px] text-ink">
-            {activeLog.status}
-          </span>
-        </div>
-        <p className="mt-3 text-base text-ink">{activeLog.hypothesis}</p>
-        <p className="mt-3 border-t border-line/70 pt-3 font-mono text-xs leading-relaxed text-ink-dim">
-          {activeLog.verification}
-        </p>
-      </article>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                className="font-mono text-xs font-medium"
+                style={{ color: `var(--color-${activeModule.accent})` }}
+              >
+                Hipótesis {log.id} · {activeModule.code} ({activeModule.author})
+              </span>
+              <span className="rounded-sm border border-line bg-bg px-2.5 py-0.5 font-mono text-[11px] text-ink">
+                {log.status}
+              </span>
+            </div>
+            <p className="mt-3 text-base text-ink">{log.hypothesis}</p>
+            <p className="mt-3 border-t border-line/70 pt-3 font-mono text-xs leading-relaxed text-ink-dim">
+              {log.verification}
+            </p>
+          </article>
+        ))}
+      </div>
 
       {/* Resto de hipótesis del equipo */}
-      <div className="mt-6 space-y-3">
+      <div className="mt-8 space-y-3">
         <h3 className="font-mono text-xs uppercase tracking-wider text-ink-faint">
-          Otras hipótesis del proyecto (haz clic para enfocar)
+          Otras hipótesis del proyecto
         </h3>
         {MODULES.filter((m) => m.id !== activeId).map((m) => {
-          const entry = MODULE_CONTENT[m.id].aiLog;
+          const entry = MODULE_CONTENT[m.id].aiLogs[0];
           return (
             <button
               key={m.id}
