@@ -1,14 +1,11 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Cpu, Compass, Sigma, Users } from "lucide-react";
+import { Compass, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import BlueprintGrid from "../components/BlueprintGrid.jsx";
 import ModuleMatrix from "../components/ModuleMatrix.jsx";
 import { MODULES } from "../lib/sections.js";
-import { useActiveModule } from "../lib/useActiveModule.js";
 
 export default function Inicio() {
-  const { activeId } = useActiveModule();
-
   return (
     <section
       id="inicio"
@@ -69,33 +66,15 @@ export default function Inicio() {
             <span className="font-mono text-xs text-runge">binary32</span> vs.{" "}
             <span className="font-mono text-xs text-cad">binary64</span>.
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to={`/intuicion?modulo=${activeId}`}
-              className="inline-flex items-center gap-2 rounded-sm border border-cad bg-cad/15 px-4 py-2.5 font-mono text-xs font-medium text-ink transition-colors hover:bg-cad/25"
-            >
-              <Sigma size={15} className="text-cad" />
-              Explorar Intuición y Laboratorio SVG
-              <ArrowRight size={14} />
-            </Link>
-            <Link
-              to={`/resultados?modulo=${activeId}`}
-              className="inline-flex items-center gap-2 rounded-sm border border-line bg-surface px-4 py-2.5 font-mono text-xs text-ink-dim transition-colors hover:border-exact/50 hover:text-ink"
-            >
-              <Cpu size={15} className="text-exact" />
-              Ver Convergencia y Datos CSV/JSON
-            </Link>
-          </div>
         </motion.div>
 
-        <div className="mt-16">
+        <div className="mt-14">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
             <h2 className="font-display text-xl font-medium text-ink">
               Matriz de los 4 Módulos de Investigación
             </h2>
             <span className="font-mono text-xs text-ink-dim">
-              4 frentes numéricos · Haz clic en cualquier módulo para navegar sincronizado
+              4 frentes numéricos · Gráficos por Computadora, CAD y Shaders
             </span>
           </div>
           <ModuleMatrix />

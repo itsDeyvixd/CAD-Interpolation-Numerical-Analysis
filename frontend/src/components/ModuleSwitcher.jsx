@@ -3,12 +3,9 @@ import { MODULES } from "../lib/sections.js";
 export default function ModuleSwitcher({ activeId, onSelect }) {
   return (
     <div className="rounded-sm border border-line bg-surface/80 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line/70">
+      <div className="pb-2.5 border-b border-line/70">
         <span className="font-mono text-[11px] uppercase tracking-wider text-ink-dim">
-          Módulo de Investigación Activo
-        </span>
-        <span className="font-mono text-[11px] text-ink-faint">
-          Sincronizado en Intuición · Resultados · Conclusiones · IA
+          Módulo de Investigación
         </span>
       </div>
       <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
