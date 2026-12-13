@@ -1,3 +1,4 @@
+import ChebyshevIntuicion from "../components/ChebyshevIntuicion.jsx";
 import Formula from "../components/Formula.jsx";
 import ModuleLabPlaceholder from "../components/ModuleLabPlaceholder.jsx";
 import ModuleSwitcher from "../components/ModuleSwitcher.jsx";
@@ -62,6 +63,8 @@ export default function IntuicionInicial() {
       <div className="mt-8">
         {activeId === "splines" ? (
           <RungeSplineLab />
+        ) : activeId === "chebyshev" ? (
+          <ChebyshevIntuicion />
         ) : (
           <ModuleLabPlaceholder
             module={activeModule}

@@ -147,61 +147,82 @@ export const MODULE_CONTENT = {
 
   chebyshev: {
     intuicionSubtitle:
-      "Aproximación polinomial rápida de funciones trascendentes costosas en fragment shaders (sin x, arctan x, exp(−x²)) eligiendo nodos óptimos.",
+      "Aproximación polinomial rápida de funciones suaves y no lineales en shaders (sombreado PBR, cáusticas y mapeo tonal): nodos de Chebyshev vs. uniformes, esquema de Horner y límites en Float16/Float32.",
     cards: [
       {
-        label: "1. Nodos de Chebyshev y Minimización del Producto Nodal",
-        accent: "exact",
-        intro: "Elegir las raíces del polinomio de Chebyshev Tₙ₊₁(x) en [-1, 1] minimiza la norma infinito del factor nodal:",
-        tex: String.raw`x_k = \cos\!\left(\frac{(2k+1)\pi}{2(n+1)}\right), \qquad \max_{x \in [-1,1]} \left|\prod_{k=0}^{n}(x - x_k)\right| = \frac{1}{2^n}`,
+        label: "1. Error de Interpolación, Nodos Uniformes y Fenómeno de Runge",
+        accent: "runge",
+        intro: "Si f posee n + 1 derivadas continuas en [a, b], el error puntual del interpolante pₙ(x) se factoriza en regularidad y geometría nodal:",
+        tex: String.raw`f(x) - p_n(x) = \frac{1}{(n + 1)!} f^{(n + 1)}(\xi_x) \prod_{i=0}^{n} (x - x_i)`,
         outro:
-          "Al agrupar nodos cerca de los extremos ±1, se suprime el fenómeno de Runge y se logra una aproximación casi minimax.",
+          "Los nodos uniformes concentran el crecimiento del producto nodal en los extremos, provocando oscilaciones violentas (fenómeno de Runge) en f₃(x) = (1 + 25x²)⁻¹ desde n = 6 hasta alcanzar 257.21 en n = 24.",
       },
       {
-        label: "2. Constante de Lebesgue Λₙ y Presupuesto en Shaders",
-        accent: "cad",
-        intro: "La cota de estabilidad respecto al mejor polinomio uniforme p*ₙ depende logarítmicamente de n:",
-        tex: String.raw`\|f - P_n\|_\infty \le (1 + \Lambda_n)\,\|f - p_n^*\|_\infty, \qquad \Lambda_n^{\text{Cheb}} \sim \frac{2}{\pi}\ln n`,
+        label: "2. Nodos de Chebyshev y Aproximación Casi Minimax",
+        accent: "exact",
+        intro: "Al elegir las raíces de Tₙ₊₁(x) = cos((n+1) arccos x) trasladadas a [a, b], el producto nodal alcanza su cota mínima posible:",
+        tex: String.raw`x_i = \cos\!\left(\frac{2i + 1}{2n + 2}\pi\right), \qquad \max_{x \in [-1,1]} \left|\prod_{i=0}^{n}(x - x_i)\right| = 2^{-n}`,
         outro:
-          "En contraste, nodos equiespaciados crecen como Λₙ ~ 2ⁿ⁺¹/(e·n·ln n), haciendo inviable aproximar sin(x), arctan(x) o e⁻ˣ² en GPU con nodos uniformes.",
+          "Su constante de Lebesgue crece solo logarítmicamente, Λₙ ≤ (2/π) log(n+1) + 1, suprimiendo el fenómeno de Runge y sirviendo de inicialización estándar para el algoritmo minimax de Remez.",
+      },
+      {
+        label: "3. Representación Algebraica y Esquema de Horner",
+        accent: "cad",
+        intro: "Resolver la base monomial con la matriz de Vandermonde (V a = y) colapsa cuando κ(V) > 10⁷ en Float32. La forma baricéntrica y la de Newton mantienen estabilidad, evaluándose en GPU con Horner:",
+        tex: String.raw`p(x) = a_0 + x\big(a_1 + x(\cdots + a_n x)\big), \qquad P_n(x) = \frac{\sum_{i=0}^{n} \frac{w_i}{x - x_i} f(x_i)}{\sum_{i=0}^{n} \frac{w_i}{x - x_i}}`,
+        outro:
+          "El esquema de Horner anida multiplicaciones y sumas (FMA) para minimizar operaciones y propagación de redondeo en tiempo real.",
+      },
+      {
+        label: "4. Techo de Precisión Finita en GPU (Float16 vs. Float32)",
+        accent: "tangent",
+        intro: "Los shaders operan en precisión simple (Float32, 23 bits de mantisa, ε ≈ 5.96×10⁻⁸) o precisión media (Float16, 10 bits, ε ≈ 4.88×10⁻⁴, máx. 65504):",
+        tex: String.raw`\text{Error Total} = \underbrace{\|f - p_n\|_\infty}_{\text{Truncamiento}} + \underbrace{\delta_{\text{eval}}(\epsilon_{\text{mach}}, n)}_{\text{Redondeo IEEE 754}}`,
+        outro:
+          "Superado el grado crítico n* (n* = 6 en Float16; n* = 10–14 en Float32), el error de redondeo acumulado supera la ganancia teórica del truncamiento.",
       },
     ],
-    placeholder: {
-      script: "scripts/03_chebyshev_shaders.py",
-      doc: "docs/03_chebyshev_shaders.md",
-      dataset: "chebyshev_shaders.{json,csv}",
-      previewTitle: "Vista conceptual M03 · Distribución Nodal Uniforme vs. Proyección Circular de Chebyshev",
-      plannedMetrics: [
-        "Convergencia de ‖f − pₙ‖∞ para sin(x), arctan(x) y exp(−x²).",
-        "Contraste directo entre nodos equiespaciados y nodos de Chebyshev.",
-        "Saturación de precisión en piso IEEE 754 Float32 (~10⁻⁷) para fragment shaders.",
-      ],
-    },
     conclusion: {
-      headline: "Polinomios rápidos casi minimax para GPU",
+      headline: "Nodos de Chebyshev, base baricéntrica y grados bajos (n* = 6 en F16, 10–14 en F32)",
       summary:
-        "Pendiente de validación experimental en Paso 2 (scripts/03_chebyshev_shaders.py). Se determinará el grado mínimo n que alcanza precisión de Float32 (~10⁻⁷) para sin(x), arctan(x) y e⁻ˣ² en shaders.",
+        "Validado en los 4 experimentos sobre arccos(x), sin(x), Runge y Reinhard: los nodos de Chebyshev eliminan la divergencia de Runge (reduciendo el error 3.70×10⁴ veces en n=24) y aceleran la convergencia en curvas suaves. En Float32, Vandermonde colapsa más allá de n = 8–10 por el crecimiento exponencial de κ(V), mientras la forma baricéntrica preserva estabilidad hasta n = 20. En evaluación por Horner, la aritmética finita fija un techo estricto en n* = 6 para Float16 (con overflow en arccos para n ≥ 14) y n* = 10–14 para Float32, validando el uso industrial de polinomios de grado 3–8 en shaders sin ramificaciones.",
       engines: [
         {
-          title: "OpenGL / GLSL / HLSL Fragment Shaders",
+          title: "Sombreado PBR, Cáusticas y Mapeo Tonal en GPU",
           detail:
-            "Sustituye llamadas costosas a funciones trascendentes en iluminación PBR, tonemapping o blur gaussiano por pocos ciclos FMA (Fused Multiply-Add).",
+            "En PBR (arccos x en [0, 0.99]), cáusticas (sin x en [-π, π]) y tone mapping Reinhard (x/(1+x) en [0, 10]), un polinomio de Chebyshev de grado 8 iguala o supera a un spline cúbico de 16 tramos sin requerir ramificaciones condicionales ni búsquedas en memoria.",
         },
         {
-          title: "Aproximaciones Minimax (Remez / Chebyshev)",
+          title: "Equilibrio de Tres Fuentes de Error en Shaders",
           detail:
-            "Garantiza cota uniforme en todo el rango del píxel sin picos de error en los bordes del intervalo de evaluación.",
+            "Diseñar aproximaciones rápidas en GPU exige equilibrar simultáneamente el truncamiento (nodos de Chebyshev y recorte de singularidades como x = ±1 en arccos), el condicionamiento de construcción (evitar Vandermonde) y el piso de redondeo IEEE 754.",
         },
       ],
     },
     aiLogs: [
       {
-        id: "H03",
-        status: "En preparación (Paso 2)",
+        id: "H03-A",
+        status: "Verificada experimentalmente",
         hypothesis:
-          "Los nodos de Chebyshev mantienen la constante de Lebesgue Λₙ en crecimiento logarítmico y permiten alcanzar el piso de precisión de Float32 en sin(x), arctan(x) y exp(−x²) con grado polinomial bajo.",
+          "Los nodos de Chebyshev eliminan las oscilaciones de Runge respecto a nodos uniformes y reducen drásticamente ||f − pₙ||∞ en funciones suaves de sombreado, cáusticas y mapeo tonal.",
         verification:
-          "Pendiente de ejecución en scripts/03_chebyshev_shaders.py comparando nodos equiespaciados vs. Chebyshev en Float32 y Float64.",
+          "Confirmado: en Runge [-1, 1], los nodos uniformes divergen desde n=6 (0.617) hasta 257.21 (n=24), mientras Chebyshev converge a 6.95×10⁻³ (mejora de 3.70×10⁴×). En Reinhard [0, 10] (n=24), Chebyshev mejora 123× (3.50×10⁻⁷ vs 4.32×10⁻⁵). En arccos [-1, 1] la singularidad de la derivada frena ambos métodos, recuperándose al acotar a [0, 0.99].",
+      },
+      {
+        id: "H03-B",
+        status: "Verificada experimentalmente",
+        hypothesis:
+          "En Float32, resolver la base monomial por Vandermonde colapsa rápidamente por κ(V) > 10⁷, mientras Newton y la forma baricéntrica de Lagrange conservan estabilidad.",
+        verification:
+          "Confirmado: en Reinhard [0, 10] y arccos [0, 0.99], κ(V) supera 10⁸ desde n=12, llevando a Vandermonde Float32 a errores de 44.57 y 344.81 en n=20. La forma baricéntrica mantiene 3.96×10⁻⁷ en sin(x), 4.23×10⁻⁶ en Reinhard y 3.19×10⁻⁴ en arccos para n=20.",
+      },
+      {
+        id: "H03-C",
+        status: "Verificada experimentalmente",
+        hypothesis:
+          "Al evaluar polinomios con Horner en Float16 y Float32, existe un grado crítico n* a partir del cual el redondeo acumulado detiene o degrada la precisión.",
+        verification:
+          "Confirmado: en Float16 el grado óptimo es n* = 6 en los tres casos (2.07×10⁻² en arccos, 1.47×10⁻² en sin, 2.64×10⁻² en Reinhard), con overflow/nan en arccos desde n ≥ 14. En Float32, sin(x) se estanca desde n* = 12 (~6.95×10⁻⁶) y arccos(x) alcanza su óptimo en n* = 14–16 antes de degradarse a 4.78×10⁻² en n=20.",
       },
     ],
   },

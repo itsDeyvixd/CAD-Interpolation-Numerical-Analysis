@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import ChebyshevLab from "../components/ChebyshevLab.jsx";
 import ModuleSwitcher from "../components/ModuleSwitcher.jsx";
 import Section from "../components/Section.jsx";
 import VandermondeLab from "../components/VandermondeLab.jsx";
@@ -110,6 +111,8 @@ export default function Resultados() {
 
       {activeId === "vandermonde" ? (
         <VandermondeLab />
+      ) : activeId === "chebyshev" ? (
+        <ChebyshevLab />
       ) : activeId === "splines" ? (
         <>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-line bg-surface p-4">

@@ -44,12 +44,12 @@ export const MODULES = [
     title: "Aproximación de Funciones en Shaders (Chebyshev vs. Uniforme)",
     shortTitle: "Nodos de Chebyshev",
     accent: "exact",
-    status: "Plantilla lista",
-    analyticalTarget: "sin(x), arctan(x), exp(−x²)",
-    comparison: "Nodos equiespaciados vs. nodos de Chebyshev",
-    metric: "Convergencia minimax ‖f − pₙ‖∞ y constante de Lebesgue Λₙ",
+    status: "Completado · Lab + Docs",
+    analyticalTarget: "arccos(x), sin(x), Runge, Reinhard",
+    comparison: "Nodos equiespaciados vs. Chebyshev · Vandermonde vs. Newton vs. Baricéntrica",
+    metric: "Convergencia ‖f − pₙ‖∞, κ(V), techo Float16/Float32 y Horner",
     summary:
-      "Aproximación polinomial rápida de funciones trascendentes costosas en fragment shaders optimizando la distribución nodal.",
+      "Aproximación polinomial rápida de funciones trascendentes y no lineales en fragment shaders (PBR, cáusticas y mapeo tonal) evaluando nodos uniformes vs. Chebyshev y límites de precisión finita.",
   },
   {
     id: "vandermonde",

@@ -54,6 +54,25 @@ export default function Conclusiones() {
           ))}
         </div>
 
+        {activeId === "chebyshev" && (
+          <div className="mt-5 space-y-3 border-t border-line pt-5">
+            <span className="font-mono text-xs uppercase tracking-wider text-exact">
+              Discusión General, Respuesta a la Pregunta Principal y Aprendizajes (M03)
+            </span>
+            <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-dim">
+              <li>
+                <strong className="text-ink">Nodos de Chebyshev frente a uniformes:</strong> Los nodos de Chebyshev superan consistentemente a los uniformes en norma del máximo sobre intervalos acotados, eliminando la divergencia de Runge (reduciendo el error en <strong className="text-exact">3.70×10⁴ veces</strong> para n = 24) y acelerando la convergencia en curvas suaves de mapeo tonal y cáusticas. En arccos(x) sobre [−1, 1], la singularidad en ±1 exige recortar el dominio a [0, 0.99] o factorizar √(1 − x).
+              </li>
+              <li>
+                <strong className="text-ink">Condicionamiento de la representación:</strong> Resolver Vandermonde es inviable en Float32 más allá de n = 8–10 por el crecimiento exponencial de κ(V). Newton es adecuado para grados bajos y medios, mientras la forma baricéntrica de Lagrange preserva estabilidad hasta n = 20.
+              </li>
+              <li>
+                <strong className="text-ink">Grado máximo útil en GPU:</strong> En Float16 el grado óptimo es <strong className="text-exact">n* = 6</strong> (con overflow desde n ≥ 14 en derivadas pronunciadas). En Float32 el piso de redondeo se alcanza entre <strong className="text-cad">n* = 10 y 14</strong>, coincidiendo con la práctica industrial de shaders (Macklin y Drobot) de evaluar polinomios de grado bajo (n = 3 a 6) con el esquema de Horner.
+              </li>
+            </ol>
+          </div>
+        )}
+
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 font-mono text-xs">
           <Link
             to={`/resultados?modulo=${activeId}`}
