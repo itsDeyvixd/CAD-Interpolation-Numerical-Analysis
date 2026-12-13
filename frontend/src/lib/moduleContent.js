@@ -239,9 +239,9 @@ export const MODULE_CONTENT = {
       ],
     },
     conclusion: {
-      headline: "El algoritmo importa tanto como la aritmética Float32",
+      headline: "El condicionamiento fija el grado crítico; en Float32 ambas bases terminan cediendo",
       summary:
-        "Pendiente de validación experimental en Paso 2 (scripts/04_vandermonde_float32.py). Se identificará el grado n exacto donde κ(V)·ε₃₂ ≥ 1 destruye la solución monomial mientras Newton sigue estable.",
+        "Validado contra referencia Decimal(80) en scripts/04_vandermonde_float32.py sobre f(x)=1/(1+25x²) con nodos de Chebyshev. En Float64 ambos métodos convergen limpio (error de 4.020e-01 en n=4 a 2.944e-04 en n=40). El punto de quiebre en binary32 es n ≈ 18: ahí κ∞(V) = 2.498e+07 y κ∞(V)·ε₃₂ = 2.98 ≥ 1 por primera vez, de modo que una perturbación del orden de ε₃₂ ya domina la solución. A partir de ese grado la base monomial deja de ser confiable (Vandermonde F32 oscila entre 0.02 y 0.83) y, de hecho, las diferencias divididas de Newton en F32 también colapsan en grados altos sobre la función de Runge (1.966e+00 en n=28, 2.005e+01 en n=32, 8.852e+03 en n=40). Conclusión matizada: la representación importa tanto como el algoritmo, pero una vez que κ(V)·ε₃₂ ≥ 1 ningún esquema en 32 bits salva la curva; la ventaja práctica de Newton es retrasar el colapso, no evitarlo.",
       engines: [
         {
           title: "Pipelines GPU en binary32 (Float32)",
@@ -257,12 +257,28 @@ export const MODULE_CONTENT = {
     },
     aiLogs: [
       {
-        id: "H04",
-        status: "En preparación (Paso 2)",
+        id: "H04-A",
+        status: "Verificada experimentalmente",
         hypothesis:
-          "Sobre los mismos nodos de Chebyshev, la matriz de Vandermonde colapsa en IEEE 754 Float32 en un grado bajo n_crit debido a κ(V)·ε₃₂ ~ 1, mientras Diferencias Divididas de Newton mantiene estabilidad.",
+          "Sobre los mismos nodos de Chebyshev, existe un grado crítico n_crit donde κ∞(V)·ε₃₂ ≥ 1 y la base monomial de Vandermonde deja de ser confiable en IEEE 754 binary32.",
         verification:
-          "Pendiente de ejecución en scripts/04_vandermonde_float32.py midiendo κ(V) y el grado exacto de colapso en binary32.",
+          "Confirmado en scripts/04_vandermonde_float32.py contra Decimal(80): κ∞(V) crece de 4.695e+01 (n=4) a 1.044e+16 (n=40). El producto κ∞(V)·ε₃₂ cruza 1 por primera vez en n=18 (2.98), fijando n_crit ≈ 18; desde ese grado la solución monomial en F32 pierde todas las cifras significativas.",
+      },
+      {
+        id: "H04-B",
+        status: "Verificada con matices",
+        hypothesis:
+          "Las Diferencias Divididas de Newton con evaluación anidada mantienen estabilidad en Float32 mucho más allá del grado donde Vandermonde colapsa.",
+        verification:
+          "Parcial: en Float64 Newton iguala a Vandermonde (ambos ~2.9e-04 en n=40). En Float32 Newton aguanta más grados intermedios, pero sobre la función de Runge termina colapsando incluso peor que Vandermonde en grados altos (1.966e+00 en n=28, 2.005e+01 en n=32, 8.852e+03 en n=40). El cambio de base retrasa el colapso de binary32 pero no lo evita cuando κ(V)·ε₃₂ ≫ 1.",
+      },
+      {
+        id: "H04-C",
+        status: "Verificada experimentalmente",
+        hypothesis:
+          "El colapso es un problema de representación (32 bits), no del algoritmo: en Float64 ambos métodos convergen sin incidentes.",
+        verification:
+          "Confirmado: en Float64 el residuo ‖V·â − y‖∞ se mantiene entre 4.4e-16 (n=4) y 2.5e-05 (n=40) y el error verdadero decae monótonamente a 2.944e-04 en n=40, mientras los mismos cálculos en F32 divergen a partir de n_crit.",
       },
     ],
   },

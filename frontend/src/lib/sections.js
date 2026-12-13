@@ -58,7 +58,7 @@ export const MODULES = [
     title: "Precisión de GPU Float32 vs. Float64 (Vandermonde vs. Newton)",
     shortTitle: "Vandermonde vs. Newton",
     accent: "runge",
-    status: "Plantilla lista",
+    status: "Completado · Lab + Docs",
     analyticalTarget: "Polinomio único sobre nodos de Chebyshev",
     comparison: "Matriz de Vandermonde vs. Diferencias Divididas de Newton",
     metric: "Número de condición κ(V) y grado n exacto de colapso en binary32",

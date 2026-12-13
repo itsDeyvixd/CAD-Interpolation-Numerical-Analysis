@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import ModuleSwitcher from "../components/ModuleSwitcher.jsx";
 import Section from "../components/Section.jsx";
+import VandermondeLab from "../components/VandermondeLab.jsx";
 import { MODULE_CONTENT } from "../lib/moduleContent.js";
 import { useActiveModule } from "../lib/useActiveModule.js";
 
@@ -107,7 +108,9 @@ export default function Resultados() {
     >
       <ModuleSwitcher activeId={activeId} onSelect={setActiveModule} />
 
-      {activeId === "splines" ? (
+      {activeId === "vandermonde" ? (
+        <VandermondeLab />
+      ) : activeId === "splines" ? (
         <>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
